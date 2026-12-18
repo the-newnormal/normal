@@ -1,20 +1,26 @@
 # Normal: website
 
-A home built for us to be human. The home page has three parts: a hero, a hand-drawn floor plan tilted into 3D, and a "Come in" footer with contact links. Hover over a room (or tap it on a phone) to see a short card about it. The front door leads to "Come in", and the library leads to the events page.
+A home built for us to be human. The home page has three parts: a hero, **our blueprint** (a hand-drawn floor plan tilted into 3D) and **Come in** at the bottom.
+
+Our blueprint is a story told a room at a time. As you scroll (or press "next room ↓"), the title and text beside the drawing change and that room lights up. The rooms are numbered in story order, and the front door comes last: it leads into "Come in", whose one action is following us on Instagram.
 
 Pages: `index.html` (home) and `events.html` (what's on).
 
-| Part of the plan | What its card says |
-|---|---|
-| Front door | Who we stand for |
-| 1 Kitchen | A laboratory · *Adventure, not fear* · Courage to explore |
-| 2 Living room | A seat at the table · *Considered, not dismissed* · Authenticity & intention |
-| 3 Bedroom | A shelter: real rest |
-| 4 Library | A living library · events · Staying curious |
-| Garden | *Flourish, not bare survival* · *Fulfilled* |
-| North arrow | Our north star |
+| Step | Room | What it says (for now) |
+|---|---|---|
+| 1 | Kitchen | An idea laboratory |
+| 2 | Living room | A seat at the table |
+| 3 | Bedroom | A shelter |
+| 4 | Library | A living library (links to what's on) |
+| 5 | Garden | Room to flourish |
+| 6 | North star | To make people happier, and to see people loved |
+| 7 | Front door | Come in (the section at the bottom) |
 
-The copy comes from the "About normal" doc.
+The copy comes from the "About normal" doc. It's a placeholder until the story doc is approved.
+
+### Change the story
+
+The steps are the `<article class="step">` elements inside `#story` in `index.html`, in order. Each has a `data-room` (`kitchen`, `living`, `bedroom`, `library`, `garden` or `north`), a small label, a title and a line of text; the first one (no `data-room`) is the introduction. Edit the words there, and move the articles to change the order: `main.js` numbers the steps and the pins from that order, and gives the front door the number after the last. A room left out of the story loses its pin.
 
 ## Run it
 
@@ -59,17 +65,17 @@ The site uses one font, Bookmania, self-hosted from `assets/fonts/`. Headings an
 
 ## Files
 
-- `index.html`: hero, the plan (inline SVG) with each room's card text in a `<template>`, and the "Come in" footer
+- `index.html`: hero, our blueprint (the inline SVG drawing and the story's steps), and "Come in"
 - `styles.css`: paper, ink and layout
-- `main.js`: builds the 3D house (stacks the walls, places the room pins, runs the hover card) and renders events
+- `main.js`: builds the 3D house (stacks the walls, places the room pins), walks through the story, and renders events
 - `events.html`: the "what's on" page (our IPs, coming up, so far)
 - `assets/`: wordmark and door mark (traced to SVG from the hand-drawn originals), house sketch
 
 To add a part of the house:
 
 1. Draw it inside `#floor-art` (walls go in `#wall-art`).
-2. Add a `<g class="spot" data-room="id">` hover area, an `<i class="anchor" data-room="id">` and a `<button class="pin" data-room="id">`. Use `<a>` instead for both if the room should lead somewhere.
-3. Add a `<template id="tip-id">` for its card.
+2. Add a `<g class="spot" data-room="id">` area (it lights up on the room's step), an `<i class="anchor" data-room="id">` and a `<span class="pin" data-room="id">`.
+3. Add an `<article class="step" data-room="id">` for it in the story.
 
 ## To do
 

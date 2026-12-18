@@ -9,11 +9,11 @@
   };
 
   /* ───────────── the 3D house ───────────── */
+  const story = $("#story");
+  story?.closest(".blueprint")?.classList.add("is-story");
   const house = $("#house");
   if (house) {
     const scene = $("#scene");
-    const wrap = $("#house-wrap");
-    const tip = $("#tip");
 
     // stack copies of the walls to give them height
     const top = $(".wall-layer.is-top", scene);
@@ -28,7 +28,6 @@
 
     const anchors = $$(".anchor", scene);
     const pins = new Map($$(".pin", house).map((p) => [p.dataset.room, p]));
-    const spots = $$(".spot", scene);
     const people = $$(".person", scene);
 
     // the people: a black dot for a head (like the knob in the n), a white body
@@ -41,127 +40,101 @@
     </svg>`;
     people.forEach((p) => { p.innerHTML = FIG; });
 
-    let active = null;
-    let activeAtDown = null;
-    let lastPointer = "mouse";
-
-    const docked = () => getComputedStyle(tip).position === "static";
-
     function layout() {
       const W = house.clientWidth;
       const H = house.clientHeight;
       if (!W || !H) return;
-      // measure the tilted floor at scale 1, then fit it (leaving room for walls and pins)
+      // measure the tilted floor at scale 1, then fit it to the box, leaving room above it for the walls and pins
       scene.style.setProperty("--s", 1);
       scene.style.setProperty("--dy", "0px");
       const r = scene.getBoundingClientRect();
-      const s = Math.min((W - 16) / r.width, (innerHeight * 0.82 - 90) / (r.height + 40));
+      const s = Math.min((W - 16) / r.width, (H - 34) / (r.height + 40));
       scene.style.setProperty("--s", s.toFixed(4));
-      // size the box to the drawing, with room on top for the walls and pins
-      const h = Math.ceil((r.height + 40) * s + 34);
-      if (Math.abs(house.offsetHeight - h) > 1) {
-        house.style.aspectRatio = "auto";
-        house.style.height = `${h}px`;
-      }
+      // and sit it in the middle of whatever height is left over
+      const spare = Math.max(0, H - 34 - (r.height + 40) * s);
       const hr = house.getBoundingClientRect();
       const sr = scene.getBoundingClientRect();
-      scene.style.setProperty("--dy", `${(hr.top + hr.height - 14 - sr.bottom).toFixed(1)}px`);
+      scene.style.setProperty("--dy", `${(hr.bottom - 14 - spare / 2 - sr.bottom).toFixed(1)}px`);
       anchors.forEach((a) => {
         const pin = pins.get(a.dataset.room);
+        if (!pin) return;
         const ar = a.getBoundingClientRect();
         pin.style.setProperty("--px", `${ar.left - hr.left}px`);
         pin.style.setProperty("--py", `${ar.top - hr.top}px`);
       });
       house.classList.add("is-ready");
-      if (active) placeTip();
     }
 
-    function fill(id) {
-      const t = document.getElementById(`tip-${id}`);
-      if (!t) return;
-      tip.replaceChildren(t.content.cloneNode(true));
-      // the floating card can't be clicked (so it never blocks the rooms behind it):
-      // rooms that lead somewhere say "click" instead of showing a link
-      const more = $(".tip__more", tip);
-      if (more && !docked()) tip.append(Object.assign(document.createElement("p"), { className: "tip__cue", textContent: more.dataset.cue }));
-    }
-
-    function placeTip() {
-      if (docked()) {
-        tip.style.removeProperty("--tx");
-        tip.style.removeProperty("--ty");
-        return;
-      }
-      const pin = pins.get(active);
-      const wr = wrap.getBoundingClientRect();
-      const pr = pin.getBoundingClientRect();
-      const tw = tip.offsetWidth;
-      const th = tip.offsetHeight;
-      const x = Math.max(0, Math.min(wr.width - tw, pr.left - wr.left + pr.width / 2 - tw / 2));
-      let y = pr.top - wr.top - th - 12;
-      if (y < 0) y = pr.bottom - wr.top + 12;
-      tip.style.setProperty("--tx", `${x}px`);
-      tip.style.setProperty("--ty", `${y}px`);
-    }
-
-    function show(id) {
-      if (active === id) return;
-      active = id;
-      fill(id);
-      pins.forEach((p, k) => p.classList.toggle("is-active", k === id));
-      spots.forEach((s) => s.classList.toggle("is-active", s.dataset.room === id));
-      tip.classList.add("is-open");
-      placeTip();
-    }
-
-    function hide() {
-      if (!active) return;
-      active = null;
-      pins.forEach((p) => p.classList.remove("is-active"));
-      spots.forEach((s) => s.classList.remove("is-active"));
-      tip.classList.remove("is-open");
-      if (docked()) fill("default");
-    }
-
-    // hover (or focus, or tap) to peek
-    house.addEventListener("pointerdown", (e) => {
-      lastPointer = e.pointerType;
-      activeAtDown = active;
-    }, true);
-    // the card goes as soon as the mouse leaves the room or its pin. The short delay only
-    // stops a flicker when the mouse crosses from a room onto its own pin (or the next room).
-    let hideTimer;
-    [...spots, ...pins.values()].forEach((el) => {
-      const id = el.dataset.room;
-      el.addEventListener("pointerenter", (e) => {
-        if (e.pointerType !== "mouse") return;
-        clearTimeout(hideTimer);
-        show(id);
-      });
-      el.addEventListener("pointerleave", (e) => {
-        if (e.pointerType !== "mouse") return;
-        clearTimeout(hideTimer);
-        hideTimer = setTimeout(hide, 40);
-      });
-      el.addEventListener("focus", () => show(id));
-      el.addEventListener("click", (e) => {
-        // links (front door, library): on touch, the first tap peeks and a second tap follows
-        if (el.matches("a") && lastPointer !== "mouse" && e.detail !== 0 && activeAtDown !== id) e.preventDefault();
-        show(id);
-      });
-    });
-    wrap.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hide(); });
-    wrap.addEventListener("focusout", (e) => { if (!wrap.contains(e.relatedTarget)) hide(); });
-    document.addEventListener("pointerdown", (e) => { if (!wrap.contains(e.target)) hide(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
-
-    if (docked()) fill("default");
     let raf;
     new ResizeObserver(() => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(layout);
     }).observe(house);
     document.fonts?.ready.then(layout);
+  }
+
+  /* ───────────── our blueprint: a story, a room at a time ───────────── */
+  // Scrolling (or "next room") walks through the steps in the order they're written in index.html:
+  // each one swaps the title and text beside the drawing and lights up its room.
+  if (story && house) {
+    const steps = $$(".step", story);
+    const track = $("#story-track");
+    const down = $(".story__down", story);
+    const up = $(".story__up", story);
+    const count = $(".story__count", story);
+    const navH = () => $("#nav")?.offsetHeight || 0;
+    const behavior = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+
+    // number the rooms in story order, on their steps and their pins; the front door comes after the last
+    const inStory = new Set();
+    let n = 0;
+    steps.forEach((s) => {
+      const room = s.dataset.room;
+      if (!room) return;
+      inStory.add(room);
+      n++;
+      const badge = $(".kicker .badge", s);
+      if (badge) badge.textContent = n;
+      const pin = $(`.pin[data-room="${room}"] .badge`, house);
+      if (pin) pin.textContent = n;
+    });
+    $$('.pin[data-room="door"] .badge, #door-n').forEach((b) => { b.textContent = n + 1; });
+    // a room the story leaves out has no pin
+    $$(".pin", house).forEach((p) => { if (p.dataset.room !== "door" && !inStory.has(p.dataset.room)) p.hidden = true; });
+
+    const stepPx = () => Math.round(innerHeight * 0.7);
+    const size = () => { track.style.height = `${(steps.length - 1) * stepPx() + Math.round(innerHeight * 0.25)}px`; };
+    // the scroll position where the drawing settles in place
+    const start = () => story.getBoundingClientRect().top + scrollY - navH();
+
+    let current = -1;
+    function go(i) {
+      if (i === current) return;
+      current = i;
+      const room = steps[i].dataset.room || "";
+      steps.forEach((s, k) => s.classList.toggle("is-on", k === i));
+      $$(".pin, .spot", house).forEach((el) => el.classList.toggle("is-active", el.dataset.room === room));
+      house.dataset.room = room;
+      up.disabled = i === 0;
+      down.textContent = i === 0 ? "walk through ↓" : i === steps.length - 1 ? "come in ↓" : "next room ↓";
+      count.textContent = room ? `${$(".kicker .badge", steps[i])?.textContent} of ${n}` : "";
+    }
+    const onScroll = () => {
+      const y = scrollY - start();
+      go(Math.max(0, Math.min(steps.length - 1, Math.floor(y / stepPx() + 0.4))));
+    };
+    const to = (i) => {
+      if (i >= steps.length) return $("#come-in")?.scrollIntoView({ behavior: behavior() });
+      scrollTo({ top: start() + Math.max(0, i) * stepPx(), behavior: behavior() });
+    };
+    down.addEventListener("click", () => to(current + 1));
+    up.addEventListener("click", () => to(current - 1));
+    // tabbing to a link in a step brings that step forward
+    steps.forEach((s, i) => s.addEventListener("focusin", () => { if (current !== i) to(i); }));
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", () => { size(); onScroll(); });
+    size();
+    onScroll();
   }
 
   /* ───────────── nav gets a line once you scroll ───────────── */

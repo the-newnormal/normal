@@ -21,7 +21,7 @@
     <a class="nav__brand" href="#top" aria-label="Normal, back to top"><img src="assets/mark.svg" alt="" width="275" height="292"></a>
     <nav aria-label="Sections">
       <ul class="nav__links">
-        <li><a href="#plan">the plan</a></li>
+        <li><a href="#plan">our blueprint</a></li>
         <li><a href="events.html">what's on</a></li>
       </ul>
     </nav>
@@ -34,13 +34,12 @@
   <section class="hero" id="top">
     <div class="wrap hero__grid">
       <div>
-        <p class="kicker reveal">welcome home</p>
         <h1 class="hero__title reveal"><img src="assets/wordmark.svg" alt="Normal" width="1538" height="369"></h1>
         <p class="hero__lede reveal">is a ground-up movement of youth doing their part to see Singapore become the
           <span class="circled">home<svg viewBox="0 0 160 70" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M118,10 C80,2 22,6 9,30 C-3,54 52,66 96,62 C140,58 160,40 150,22 C141,7 102,4 70,9"/></svg></span>
           they can imagine it to be.</p>
         <p class="hero__actions reveal">
-          <a class="btn" href="#plan">See the plan ↓</a>
+          <a class="btn" href="#plan">See our blueprint ↓</a>
         </p>
       </div>
       <figure class="hero__house reveal">
@@ -49,16 +48,62 @@
     </div>
   </section>
 
-  <!-- ═════════════════════════ The plan ═════════════════════════ -->
+  <!-- ═════════════════════════ Our blueprint ═════════════════════════
+       A story told a room at a time: scroll (or press "next room") and the title,
+       the text and the lit-up room change together. -->
   <section class="blueprint" id="plan" aria-labelledby="plan-title">
-    <div class="wrap">
-      <header class="section-head reveal">
-        <p class="kicker">our blueprint</p>
-        <h2 id="plan-title">a home built for us to be human</h2>
-        <p class="hint">Every room stands for something we champion. <span class="hint--hover">Hover over one to peek inside.</span><span class="hint--touch">Tap one to peek inside.</span></p>
-      </header>
+    <div class="story" id="story">
+      <div class="story__stage">
+        <div class="story__grid">
+          <div class="story__text">
+            <!-- The story, in order. Each step lights up its room (data-room). main.js numbers the
+                 steps and the pins in this order, and the front door comes after the last one. -->
+            <div class="story__steps">
+              <article class="step">
+                <p class="kicker">our blueprint</p>
+                <h2 id="plan-title">a home built for us to be human</h2>
+                <p>Every room stands for something we champion. Walk through it, one room at a time.</p>
+              </article>
+              <article class="step" data-room="kitchen">
+                <p class="kicker"><span class="badge">1</span>kitchen</p>
+                <h3>an idea laboratory</h3>
+                <p>A place to experiment and challenge the status quo, where trying is celebrated and failure isn't feared.</p>
+              </article>
+              <article class="step" data-room="living">
+                <p class="kicker"><span class="badge">2</span>living room</p>
+                <h3>a seat at the table</h3>
+                <p>Everyone recognised for who they are, and heard even in a room full of noise.</p>
+              </article>
+              <article class="step" data-room="bedroom">
+                <p class="kicker"><span class="badge">3</span>bedroom</p>
+                <h3>a shelter</h3>
+                <p>Space held for real rest. Time to reconnect with ourselves, away from the constant rush.</p>
+              </article>
+              <article class="step" data-room="library">
+                <p class="kicker"><span class="badge">4</span>library</p>
+                <h3>a living library</h3>
+                <p>Pieces of a better society, demonstrated rather than merely described, through our activations, cultural works and gatherings.</p>
+                <p><a class="step__more" href="events.html">See what's on →</a></p>
+              </article>
+              <article class="step" data-room="garden">
+                <p class="kicker"><span class="badge">5</span>garden</p>
+                <h3>room to flourish</h3>
+                <p>The space, time and stability to be whole, and a warmth you come back to again and again.</p>
+              </article>
+              <article class="step" data-room="north">
+                <p class="kicker"><span class="badge">6</span>north star</p>
+                <h3>To make people happier, and to see people loved.</h3>
+                <p>Every room in this house points here.</p>
+              </article>
+            </div>
+            <div class="story__nav">
+              <button class="story__up" type="button" aria-label="Back a room">↑</button>
+              <button class="btn story__down" type="button">walk through ↓</button>
+              <span class="story__count" aria-hidden="true"></span>
+            </div>
+          </div>
 
-      <div class="house-wrap reveal" id="house-wrap">
+      <div class="house-wrap" id="house-wrap">
         <div class="house" id="house">
           <div class="house__scene" id="scene">
             <!-- the floor: furniture, people, garden -->
@@ -177,13 +222,13 @@
                 </g>
               </g>
 
-              <!-- hover areas (the pins are the keyboard targets) -->
-              <a class="spot" href="events.html" data-room="library" tabindex="-1"><rect class="spot__area" x="44" y="114" width="272" height="217" rx="4"/></a>
+              <!-- each room's area, lit up on its step -->
+              <g class="spot" data-room="library"><rect class="spot__area" x="44" y="114" width="272" height="217" rx="4"/></g>
               <g class="spot" data-room="bedroom"><rect class="spot__area" x="324" y="114" width="272" height="217" rx="4"/></g>
               <g class="spot" data-room="living"><rect class="spot__area" x="44" y="339" width="272" height="217" rx="4"/></g>
               <g class="spot" data-room="kitchen"><rect class="spot__area" x="324" y="339" width="272" height="217" rx="4"/></g>
               <g class="spot" data-room="garden"><rect class="spot__area" x="22" y="590" width="596" height="118" rx="4"/></g>
-              <a class="spot" href="#come-in" data-room="door" tabindex="-1"><rect class="spot__area" x="206" y="546" width="84" height="44" rx="4"/></a>
+              <g class="spot" data-room="door"><rect class="spot__area" x="206" y="546" width="84" height="44" rx="4"/></g>
               <g class="spot" data-room="north"><rect class="spot__area" x="30" y="4" width="100" height="88" rx="4"/></g>
 
               <circle class="here" cx="248" cy="575" r="7"/>
@@ -227,61 +272,20 @@
             <i class="anchor" data-room="north" style="--x:64px;--y:56px;--z:20px"></i>
           </div>
 
-          <nav class="pins" aria-label="Rooms">
-            <a class="pin" href="#come-in" data-room="door"><img class="pin__icon" src="assets/mark.svg" alt=""><span class="pin__label">front door</span></a>
-            <button class="pin" type="button" data-room="kitchen"><span class="badge">1</span><span class="pin__label">kitchen</span></button>
-            <button class="pin" type="button" data-room="living"><span class="badge">2</span><span class="pin__label">living room</span></button>
-            <button class="pin" type="button" data-room="bedroom"><span class="badge">3</span><span class="pin__label">bedroom</span></button>
-            <a class="pin" href="events.html" data-room="library"><span class="badge">4</span><span class="pin__label">library</span></a>
-            <button class="pin" type="button" data-room="garden"><svg class="pin__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,20 V10 M12,14 q-6,-1 -8,-8 q7,0 8,8 M12,12 q5,-1 7,-7 q-6,0 -7,7"/></svg><span class="pin__label">garden</span></button>
-            <button class="pin" type="button" data-room="north"><svg class="pin__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,20 V4 M6,10 L12,3 L18,10"/></svg><span class="pin__label">north star</span></button>
-          </nav>
+          <div class="pins" aria-hidden="true">
+            <span class="pin" data-room="kitchen"><span class="badge">1</span><span class="pin__label">kitchen</span></span>
+            <span class="pin" data-room="living"><span class="badge">2</span><span class="pin__label">living room</span></span>
+            <span class="pin" data-room="bedroom"><span class="badge">3</span><span class="pin__label">bedroom</span></span>
+            <span class="pin" data-room="library"><span class="badge">4</span><span class="pin__label">library</span></span>
+            <span class="pin" data-room="garden"><span class="badge">5</span><span class="pin__label">garden</span></span>
+            <span class="pin" data-room="north"><span class="badge">6</span><span class="pin__label">north star</span></span>
+            <span class="pin" data-room="door"><span class="badge">7</span><span class="pin__label">front door</span></span>
+          </div>
         </div>
-
-        <div class="tip" id="tip" aria-live="polite"></div>
       </div>
-
-      <!-- what each room says when you hover it -->
-      <template id="tip-default">
-        <p class="tip__title">Tap a room to peek inside.</p>
-      </template>
-      <template id="tip-door">
-        <p class="tip__kicker">front door</p>
-        <p class="tip__title">Come in.</p>
-        <p>For the quiet majority of us who feel paralysed, or uninvited; consider this your invitation.</p>
-        <a class="tip__more" href="#come-in" data-cue="click to come in →">Come in →</a>
-      </template>
-      <template id="tip-kitchen">
-        <p class="tip__kicker"><span class="badge">1</span>an idea laboratory</p>
-        <p class="tip__title">kitchen</p>
-        <p>A place to experiment and challenge the status quo, where trying is celebrated and failure isn't feared.</p>
-      </template>
-      <template id="tip-living">
-        <p class="tip__kicker"><span class="badge">2</span>a seat at the table</p>
-        <p class="tip__title">living room</p>
-        <p>Everyone recognised for who they are, and heard even in a room full of noise.</p>
-      </template>
-      <template id="tip-bedroom">
-        <p class="tip__kicker"><span class="badge">3</span>a shelter</p>
-        <p class="tip__title">bedroom</p>
-        <p>Space held for real rest. Time to reconnect with ourselves, away from the constant rush.</p>
-      </template>
-      <template id="tip-library">
-        <p class="tip__kicker"><span class="badge">4</span>a living library</p>
-        <p class="tip__title">library</p>
-        <p>Pieces of a better society, demonstrated rather than merely described, through our activations, cultural works and gatherings.</p>
-        <a class="tip__more" href="events.html" data-cue="click to see what's on →">See what's on →</a>
-      </template>
-      <template id="tip-garden">
-        <p class="tip__kicker">garden</p>
-        <p class="tip__title">room to flourish</p>
-        <p>The space, time and stability to be whole, and a warmth you come back to again and again.</p>
-      </template>
-      <template id="tip-north">
-        <p class="tip__kicker">north star</p>
-        <p class="tip__title">To make people happier, and to see people loved.</p>
-        <p>Every room in this house points here.</p>
-      </template>
+        </div>
+      </div>
+      <div class="story__track" id="story-track" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -294,15 +298,15 @@
       <span class="door__leaf" aria-hidden="true"><span class="door__knob"></span></span>
       <img class="door__frame" src="assets/mark-frame.svg" alt="" width="275" height="292">
     </button>
+    <p class="kicker reveal"><span class="badge" id="door-n">7</span>front door</p>
     <h2 class="reveal">Come in.</h2>
     <p class="footer__lede reveal">Normal stands for the quiet majority who feel paralysed, or uninvited; consider this your invitation.</p>
     <p class="actions reveal">
       <a class="btn" href="https://www.instagram.com/thenewnormal.sg/" target="_blank" rel="noopener">Follow on Instagram</a>
-      <a class="btn btn--ghost" href="mailto:hello@newnormal.sg">Email us</a>
     </p>
     <img class="footer__mark" src="assets/wordmark.svg" alt="Normal" width="1538" height="369">
     <p>A ground-up youth movement in Singapore.</p>
-    <p class="footer__small">© <span id="year">2026</span> Normal</p>
+    <p class="footer__small"><a href="mailto:hello@newnormal.sg">hello@newnormal.sg</a> · © <span id="year">2026</span> Normal</p>
   </div>
 </footer>
 

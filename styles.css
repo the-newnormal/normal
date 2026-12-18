@@ -113,9 +113,6 @@ p { margin: 0 0 1em; }
   color: var(--brown-2);
   margin-bottom: .5em;
 }
-.hint { font: 500 1.02rem/1.5 var(--font); color: var(--muted); }
-.hint--touch { display: none; }
-@media (hover: none) { .hint--hover { display: none; } .hint--touch { display: inline; } }
 
 .badge {
   display: inline-grid;
@@ -220,15 +217,54 @@ p { margin: 0 0 1em; }
 }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 
-/* ─────────────────────────── The plan ─────────────────────────── */
+/* ─────────────────────────── Our blueprint: a story, a room at a time ───────────────────────────
+   Without main.js the steps read as a list above the drawing. With it (.is-story) the drawing stays
+   on screen while you scroll, and the steps take turns beside it, each lighting up its room. */
 
-.blueprint {
-  padding: clamp(3.5rem, 9vw, 6.5rem) 0;
-  background: var(--paper-2);
-  border-block: 1.5px solid rgba(76, 35, 22, .14);
+.blueprint { background: var(--paper-2); border-top: 1.5px solid rgba(76, 35, 22, .14); scroll-margin-top: -12px; /* lands right under the nav */ }
+.story__stage { padding: clamp(3rem, 8vw, 5rem) 0; }
+.story__grid { display: grid; gap: 2rem; width: min(100% - 32px, 1320px); margin-inline: auto; }
+.story__steps { display: grid; gap: 2.5rem; max-width: 34rem; }
+.step h3 { margin: .3em 0 .45em; font: 700 clamp(1.8rem, 3.4vw, 2.6rem)/1.08 var(--font); letter-spacing: var(--tracking); }
+.step p:not(.kicker) { font-size: 1.12rem; line-height: 1.5; }
+.step__more { font: 600 1rem var(--font); color: var(--ink); text-decoration: none; border-bottom: 2.5px solid var(--hl); }
+.step__more:hover { background: var(--hl-soft); }
+.story__nav { display: none; }
+
+.is-story .story__stage { position: sticky; top: 64px; height: calc(100vh - 64px); height: calc(100svh - 64px); padding: 0; }
+.is-story .story__grid {
+  width: 100%; height: 100%;
+  padding-inline: max(16px, calc((100% - 1120px) / 2)) 16px;  /* the text lines up with the rest of the page; the drawing takes the rest */
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
 }
-.section-head { max-width: 40rem; margin: 0 auto clamp(1rem, 3vw, 2rem); text-align: center; }
-.section-head .kicker { justify-content: center; }
+.is-story .story__steps { gap: 0; }
+.is-story .step { grid-area: 1 / 1; opacity: 0; translate: 0 14px; pointer-events: none; transition: opacity .3s ease, translate .45s var(--ease); }
+.is-story .step.is-on { opacity: 1; translate: none; pointer-events: auto; }
+.is-story .story__nav { display: flex; align-items: center; gap: .8rem; margin-top: 1.5rem; }
+.story__up {
+  display: grid; place-items: center;
+  width: 2.7rem; height: 2.7rem;
+  font: 700 1.1rem/1 var(--font);
+  color: var(--ink);
+  background: transparent;
+  border: 2.5px solid var(--ink);
+  border-radius: 50% 46% 52% 48%;
+  cursor: pointer;
+}
+.story__up:hover { background: var(--hl); }
+.story__up:disabled { opacity: .25; cursor: default; background: transparent; }
+.story__count { font: 600 .95rem var(--font); color: var(--brown-2); }
+.is-story .house-wrap { height: 100%; max-width: none; margin: 0; }
+.is-story .house { aspect-ratio: auto; height: 100%; }
+@media (max-width: 860px) {
+  .is-story .story__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: stretch; gap: .25rem; padding: 1rem 0 .5rem; }
+  .is-story .step h2, .is-story .step h3 { margin-bottom: .3em; font-size: clamp(1.5rem, 6.4vw, 2rem); }
+  .is-story .step p:not(.kicker) { margin-bottom: .4em; font-size: 1rem; }
+  .is-story .story__nav { margin-top: .5rem; }
+  .story__up { width: 2.4rem; height: 2.4rem; }
+}
 
 .plan-art .wall   { fill: none; stroke: var(--brown); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
 .plan-art .thin   { fill: none; stroke: var(--brown); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -247,11 +283,8 @@ p { margin: 0 0 1em; }
 .plan-art .scrawl--muted { fill: var(--muted); opacity: .8; }
 .plan-art .scrawl-line { fill: none; stroke: var(--brown-2); stroke-width: 1.6; stroke-linecap: round; }
 
-.spot { cursor: pointer; outline: none; }
-g.spot { cursor: default; }
-.spot__area { fill: transparent; mix-blend-mode: multiply; transition: fill .25s ease; }
-.spot:hover .spot__area, .spot.is-active .spot__area { fill: rgba(246, 201, 69, .4); }
-.spot:focus-visible .spot__area { fill: rgba(246, 201, 69, .32); stroke: var(--ink); stroke-width: 3; stroke-dasharray: 9 7; }
+.spot__area { fill: transparent; mix-blend-mode: multiply; transition: fill .4s ease; }
+.spot.is-active .spot__area { fill: rgba(246, 201, 69, .45); }
 
 .here {
   fill: var(--hl);
@@ -361,14 +394,13 @@ g.spot { cursor: default; }
   border: 2px solid var(--brown);
   border-radius: 999px;
   box-shadow: 0 6px 12px -8px rgba(76, 35, 22, .6);
-  transition: background .2s ease, scale .2s ease;
+  transition: background .25s ease, scale .25s ease, opacity .25s ease;
 }
 .house.is-ready .pin {
   position: absolute;
   left: 0; top: 0;
   translate: var(--px, 0) var(--py, 0);
   transform: translate(-50%, calc(-100% - 10px));
-  pointer-events: auto;
 }
 .house.is-ready .pin::after {
   content: "";
@@ -379,63 +411,14 @@ g.spot { cursor: default; }
   background: var(--brown);
 }
 .pin .badge { width: 1.55em; height: 1.55em; font-size: .78rem; }
-.pin__icon { flex: none; width: 1.55em; height: 1.55em; padding: .18em; border: 2px solid var(--brown); border-radius: 50%; background: var(--paper); }
-svg.pin__icon { fill: none; stroke: var(--brown); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.pin:hover, .pin.is-active { background: var(--hl); scale: 1.06; z-index: 2; }
+.pin.is-active { background: var(--hl); scale: 1.12; z-index: 2; }
+.house:not([data-room=""]) .pin:not(.is-active) { opacity: .55; }
 
-/* the peek card */
-.tip {
-  position: absolute;
-  left: 0; top: 0;
-  z-index: 5;
-  width: 290px;
-  translate: var(--tx, 0) var(--ty, 0);
-  padding: 1rem 1.1rem .9rem;
-  background: var(--sheet);
-  border: 2px solid var(--brown);
-  border-radius: 14px 4px 16px 5px / 5px 16px 4px 14px;
-  box-shadow: 0 18px 30px -18px rgba(76, 35, 22, .55);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(6px);
-  transition: opacity .1s ease, transform .1s ease, visibility .1s;
-}
-.tip:not(:has(.tip__cue)) .tip__more { pointer-events: auto; }
-.tip:has(.tip__cue) .tip__more { display: none; }
-.tip__value { margin-top: -.15rem !important; font: 600 .82rem/1.3 var(--font) !important; color: var(--brown-2); }
-.tip__cue { margin: .2rem 0 0 !important; font: 600 .85rem var(--font) !important; color: var(--brown-2); }
-.tip.is-open { opacity: 1; visibility: visible; transform: none; transition-duration: .2s; }
-.tip p { margin: 0 0 .5rem; font-size: .98rem; line-height: 1.45; }
-.tip__kicker { display: flex; align-items: center; gap: .45em; font: 600 .85rem/1.2 var(--font) !important; color: var(--brown); }
-.tip__kicker .badge { width: 1.55em; height: 1.55em; font-size: .72rem; }
-.tip__title { font: 700 1.35rem/1.15 var(--font) !important; }
-.tip .principle__name { font-size: 1.15rem; margin-bottom: .45rem; }
-.tip .principle__name s { font-size: .95rem; }
-.tip__more { font: 600 .92rem var(--font); color: var(--ink); text-decoration: none; border-bottom: 2.5px solid var(--hl); }
-.tip__more:hover { background: var(--hl-soft); }
-
-/* touch screens and phones: the card sits under the house instead of floating */
-@media (hover: none), (max-width: 700px) {
-  .tip {
-    position: static;
-    width: auto;
-    max-width: 30rem;
-    min-height: 8.5rem;
-    margin: .6rem auto 0;
-    translate: none;
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transform: none;
-  }
-}
 @media (max-width: 700px) {
   .house { aspect-ratio: 1 / .95; --rx: 50deg; --rz: -18deg; }
   .pin { font-size: .8rem; padding: .25em .6em .25em .25em; }
   .house.is-ready .pin:not(.is-active) { padding: .2em; }
   .house.is-ready .pin:not(.is-active) .pin__label { display: none; }
-  .house.is-ready .pin::before { content: ""; position: absolute; inset: -9px; }
 }
 
 /* principle names in the hover cards: the word, and its opposite crossed out */
@@ -655,7 +638,7 @@ a.ip--backyard:hover { background: repeating-linear-gradient(-45deg, rgba(178, 2
 .door__frame { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
 .door__light, .door__leaf {
   position: absolute;
-  left: 12%; right: 11%; top: 13%; bottom: 1.5%;
+  left: 12%; right: 11%; top: 13%; bottom: 4%;
   border-radius: 50% 50% 0 0 / 41% 41% 0 0;
 }
 .door__light { z-index: 1; background: radial-gradient(110% 80% at 50% 100%, #fff1bd, var(--hl) 60%, #ee9f37); }
@@ -663,6 +646,7 @@ a.ip--backyard:hover { background: repeating-linear-gradient(-45deg, rgba(178, 2
   z-index: 2;
   background: var(--paper);
   border: 3px solid var(--brown);
+  border-bottom: 0;
   transform-origin: 0 50%;
   transition: transform .8s cubic-bezier(.3, 1.35, .5, 1);
 }
@@ -687,7 +671,8 @@ a.ip--backyard:hover { background: repeating-linear-gradient(-45deg, rgba(178, 2
 .door:hover::after, .door[aria-pressed="true"]::after { opacity: 1; }
 
 /* footer: come in */
-.footer { padding: clamp(3.5rem, 9vw, 6rem) 0 3rem; border-top: 1.5px solid rgba(76, 35, 22, .18); background: var(--paper-2); }
+.footer { padding: clamp(1.5rem, 5vw, 3.5rem) 0 3rem; background: var(--paper-2); }
+.footer .kicker { justify-content: center; margin-bottom: .2rem; font: 600 1rem/1.3 var(--font); color: var(--brown); }
 .footer__inner { display: grid; justify-items: center; gap: .3rem; text-align: center; }
 .footer .door { margin-bottom: 1rem; }
 .footer h2 { margin: 0 0 .3em; }
@@ -696,6 +681,7 @@ a.ip--backyard:hover { background: repeating-linear-gradient(-45deg, rgba(178, 2
 .footer__mark { width: 150px; height: auto; margin-bottom: .6rem; }
 .footer p { margin: 0; font: 500 1rem var(--font); color: var(--muted); }
 .footer__small { font-size: .85rem !important; }
+.footer__small a { color: inherit; }
 
 /* scroll-in (only once main.js has run) */
 .reveal-ready .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s var(--ease); }
@@ -716,10 +702,9 @@ a.ip--backyard:hover { background: repeating-linear-gradient(-45deg, rgba(178, 2
 .link,
 .nav__links,
 .pin,
-.tip__title,
 .principle__name,
 .kicker, .label,
-.hint,
+.step h3,
 .event h4,
 .footer__lede { letter-spacing: var(--tracking); }
 .label { letter-spacing: .12em; }
